@@ -78,21 +78,20 @@ Figures: `maps/notebook02c/01_change_2021_2025.png` and `maps/notebook02c/03_cha
 
 <!-- forecast:section -->
 
-## 5. The 2026 forecast so far
+## 5. The 2026 forecast, scored
 
-With data to 23 Nov 2026, from the latest committed run of Notebook 04. This section is rewritten after each weekly check by `report/update_forecast_text.py`, and the score is final after 30 Nov.
+Every forecast week has been checked, to 30 Nov 2026. Written by `report/update_forecast_text.py` from the final run of Notebook 04.
 
 - **The forecast, issued 1 Nov from data to 26 Oct.** The method is past seasons rescaled, which was best in backtests over 2021–2025 [Ours].
   - **Punjab:** about 2,700 more Suomi NPP detections by 30 Nov (80% range 2,200–6,400), or about 3,500 for the season, against 4,269 in 2025 [Ours].
   - **Sangrur:** about 44 more (range 23–65), resting on only 3 detections to 26 Oct [Ours].
   - **Busiest week:** most likely week 8 (3–9 Nov) for both [Ours].
-- **Weeks checked so far: 7–10, 27 Oct to 23 Nov.** Week 7 was the last week Suomi NPP covered.
-  - **Punjab, week by week:** 870 detections against 956 forecast in week 7 (10% too high), 1,548 against 1,148 in week 8 (26% too low), 903 against 577 in week 9 (36% too low) and 595 against 198 in week 10 (67% too low) [Ours].
-  - **Punjab, together:** 3,916 against 2,879, about a quarter too low. The last-season baseline came closest (3,242, about a sixth too low), and SARIMA forecast more than twice as high (8,315) [Ours].
-  - **Sangrur:** 56, 188, 90 and 40 against 14, 19, 6 and under 1: together 373 against 39, about ten times too low. SARIMA came closest (353, 5% too low), and the last-season baseline forecast about a sixth too high (430). The fragile forecast failed, as flagged when it was issued [Ours].
-  - **Busiest week so far:** week 8 for both, as forecast [Ours].
-- **The season so far.** Punjab's 4,666 detections to 23 Nov already exceed the 1 Nov forecast for the whole season (about 3,500), but lie inside its 80% range of 2,954–7,143 [Ours].
-- **The updated forecast,** remade at each weekly run since 10 Nov beside the fixed one, which stays the test: on 24 Nov it put the season at 4,688 for Punjab and 377 for Sangrur, against 4,269 and 481 in 2025 [Ours].
+- **The weeks checked: 7–11, 27 Oct to 30 Nov.** Week 7 was the last week Suomi NPP covered.
+  - **Punjab, week by week:** 870 detections against 956 forecast in week 7 (10% too high), 1,548 against 1,148 in week 8 (26% too low), 903 against 577 in week 9 (36% too low), 595 against 198 in week 10 (67% too low) and 160 against 21 in week 11 (87% too low) [Ours].
+  - **Punjab, weeks 7–11 together:** 4,077 against 2,717 forecast, about a third too low, inside its 80% range of 2,205–6,394; error factor 1.50, against a typical 1.49 in backtests. The total is the middle of the method's season scenarios and each weekly figure the middle for its week, so the weekly figures above add up to 2,900 instead. The last-season baseline came closest (3,292, about a fifth too low), and SARIMA forecast about two and a half times as high (10,228) [Ours].
+  - **Sangrur, weeks 7–11 together:** 389 against 44 forecast, about nine times too low, outside its 80% range of 23–65; error factor 8.67, against a typical 1.62 in backtests. SARIMA came closest (397, within 2%), and the last-season baseline forecast 11% too high (431). The fragile forecast failed, as flagged when it was issued [Ours].
+  - **Busiest week:** week 8 for both, as forecast [Ours].
+- **The season,** in Suomi NPP terms: Punjab 4,826 against about 3,500 forecast and 4,269 in 2025; Sangrur 392 against about 47 and 481 in 2025 [Ours].
 - **From week 8, counts come from NOAA-20.** Suomi NPP data stopped at 13:00 UTC on 2 Nov 2026 [Reported]. So the actual counts are NOAA-20's, converted with the two sensors' 2026 ratio (0.89) [Ours].
 
 Figure: `maps/notebook04/04_forecast_check.png`.

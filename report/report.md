@@ -2,13 +2,13 @@
 
 **What fire counts miss, and a five-day straw map for buyers of paddy straw**
 
-Technical and product report for the *Satellite Mission Intelligence for India* portfolio brief · Mohit Sharma · <!-- forecast:date -->24 November 2026<!-- /forecast:date -->
+Technical and product report for the *Satellite Mission Intelligence for India* portfolio brief · Mohit Sharma · <!-- forecast:date -->1 December 2026<!-- /forecast:date -->
 
 Live dashboard: <https://india-space-mission-intelligence-dashboard.streamlit.app> · Code and data: <https://github.com/Panther2010/India-Space-Mission-Intelligence>
 
 <!-- forecast:status -->
 
-> **Status: interim.** Everything here is final except the 2026 forecast (section 6.5), which is scored to 23 Nov 2026 and will be finalised after 30 Nov 2026.
+> **Status: final** (1 December 2026). Section 6.5 scores the 2026 forecast against every week to 30 Nov 2026.
 
 <!-- /forecast:status -->
 
@@ -139,22 +139,22 @@ The analysis runs as notebooks on an ordinary laptop CPU, with Sentinel-2 proces
 
 <!-- forecast:section -->
 
-### 6.5 The 2026 forecast so far (interim, to 23 Nov)
+### 6.5 The 2026 forecast, scored
 
 - **The forecast, issued 1 Nov from data to 26 Oct** [Ours]:
   - *Punjab:* about 2,700 more Suomi NPP detections by 30 Nov (80% range 2,200–6,400), or about 3,500 for the season, against 4,269 in 2025.
   - *Sangrur:* about 44 more (range 23–65). It rested on only 3 detections, a weakness recorded the day it was issued.
   - *Busiest week:* most likely week 8 (3–9 Nov), for both.
-- **Checked over weeks 7–10, 27 Oct to 23 Nov** [Ours]:
-  - *Punjab:* 3,916 detections against 2,879 forecast, about a quarter too few. The last-season baseline came closest (3,242, about a sixth too few), and SARIMA forecast more than twice as many (8,315).
-  - *Sangrur:* 373 against 39 forecast, about ten times too few. SARIMA came closest (353, 5% too few), and the last-season baseline forecast about a sixth too many (430). The fragile forecast failed, as flagged when it was issued.
-  - *The busiest week so far was right for both:* week 8.
-- **The season so far** [Ours]. Punjab's 4,666 detections to 23 Nov already exceed the 1 Nov forecast for the whole season (about 3,500), but lie inside its 80% range of 2,954–7,143. The updated forecast of 24 Nov puts the season at 4,688, above 2025's 4,269.
-- **Caveat.** From week 8, the actual counts are NOAA-20's converted to Suomi NPP terms, which adds uncertainty [Ours]. The score is final after 30 Nov.
+- **The score, weeks 7–11, 27 Oct to 30 Nov** [Ours]:
+  - *Punjab:* 4,077 detections against 2,717 forecast, about a third too few: inside its 80% range of 2,205–6,394. Its error factor of 1.50 is in line with the method's typical 1.49 in backtests. The last-season baseline came closest (3,292, about a fifth too few), and SARIMA forecast about two and a half times as many (10,228).
+  - *Sangrur:* 389 against 44 forecast, about nine times too few: outside its 80% range of 23–65. Its error factor of 8.67 is beyond the method's typical 1.62 in backtests. SARIMA came closest (397, within 2%), and the last-season baseline forecast 11% too many (431). The fragile forecast failed, as flagged when it was issued.
+  - *The busiest week was right for both:* week 8.
+- **The season** [Ours], in Suomi NPP terms: Punjab 4,826, against about 3,500 forecast and 4,269 in 2025; Sangrur 392, against about 47 forecast and 481 in 2025.
+- **Caveat.** From week 8, the actual counts are NOAA-20's converted to Suomi NPP terms by the two sensors' 2026 ratio (0.89), which adds uncertainty [Ours].
 
 ![Forecast against what happened](../maps/notebook04/04_forecast_check.png)
 
-*Figure 3. Weekly detections forecast by the three methods against what happened, weeks 7–11 of the 2026 season. Week 11 is still to come [Ours, Notebook 04, data to 23 Nov 2026].*
+*Figure 3. Weekly detections forecast by the three methods against what happened, weeks 7–11 of the 2026 season. The lines are each week's middle forecast, so they need not add up to the totals above [Ours, Notebook 04, data to 30 Nov 2026].*
 
 <!-- /forecast:section -->
 
@@ -225,7 +225,7 @@ The analysis runs as notebooks on an ordinary laptop CPU, with Sentinel-2 proces
 
 ## 10. Next steps
 
-1. **Score the 2026 forecast** after 30 Nov and finalise section 6.5, in early December 2026.
+1. **Move the forecast to NOAA-20 and NOAA-21** for the 2027 season, since Suomi NPP data ended on 2 Nov 2026 [Recommendation].
 2. **Test Sentinel-1** on the 23 undated gap points: does the radar change fall in the window that optical views date to within 3 days? [Recommendation]
 3. **Label field edges and small patches,** ideally from field visits in the 2027 harvest, since that is where the rule and the forest disagree [Recommendation].
 4. **Run the buyer pilot** with one biogas plant in Sangrur in the 2027 harvest, measuring the tonnes collected from flagged squares [Recommendation].

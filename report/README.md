@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `report.pdf` | The technical and product report, 10 pages: the brief's deliverable 6. Interim until the 2026 forecast is scored after 30 Nov 2026. |
+| `report.pdf` | The technical and product report, 10 pages: the brief's deliverable 6. |
 | `report.md` | Its source, readable here on GitHub. |
 | `one_pager.pdf`, `one_pager.png` | The product one-pager (deliverable 7): Problem → User → Satellite data → Analysis → Insight → Decision. Its source is `one_pager.html`. |
 | `demo_script.md` | The three-minute demo (deliverable 8): the story page, then the live dashboard. |

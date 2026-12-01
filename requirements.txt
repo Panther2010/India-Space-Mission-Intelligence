@@ -1,34 +1,34 @@
 # Core data handling
-pandas
-numpy
-pyarrow
-requests
+pandas==2.3.3
+numpy==2.5.4
+pyarrow==26.0.0
+requests==2.34.2
 
 # Geospatial
-geopandas
-shapely
-pyproj
-rasterio
-rioxarray
-xarray
-scipy
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+rasterio==1.5.2
+rioxarray==0.23.0
+xarray==2026.9.0
+scipy==1.18.1
 
 # Satellite data access (Notebooks 02 and 02b)
-openeo
-netCDF4       # reads the single-date label strips openEO returns as netCDF
-earthaccess   # NASA Earthdata login and search, for the Landsat (HLS) views in Notebook 02b
+openeo==0.53.0
+netCDF4==1.7.5.1.post1  # reads the single-date label strips openEO returns as netCDF
+earthaccess==0.19.0     # NASA Earthdata login and search, for the Landsat (HLS) views in Notebook 02b
 
 # Modelling (Notebooks 03 and 04)
-scikit-learn
-statsmodels
+scikit-learn==1.9.1
+statsmodels==0.15.0
 
 # Charts and dashboard
-matplotlib
-streamlit
-folium
-streamlit-folium
+matplotlib==3.11.2
+streamlit==1.66.1
+folium==0.20.0
+streamlit-folium==0.27.4
 
 # Running notebooks in VS Code
-ipykernel
+ipykernel==7.4.0
 
-# Pin exact versions (pip freeze) before the final submission, so results are reproducible.
+# Python 3.12.15: the version these packages were installed and run with.

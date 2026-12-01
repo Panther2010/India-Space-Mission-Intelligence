@@ -8,7 +8,7 @@ final wording: the forecast's score, and the documents stop calling themselves i
 Run from the project folder, after a Notebook 04 run has been committed:
     python report/update_forecast_text.py            rewrite the passages
     python report/update_forecast_text.py --check    show what would change, and write nothing
-then rebuild the PDFs with python report/build_report.py.
+then rebuild the report with python report/build_report.py report.
 
 Each passage sits between markers that GitHub doesn't show, <!-- forecast:NAME --> and <!-- /forecast:NAME -->, and
 nothing outside them is touched. Table rows have no room for markers: those passages are found by how the row begins
@@ -72,6 +72,16 @@ def fraction(share):
     return min(FRACTIONS, key=lambda f: abs(f[0] - share))[1]
 
 
+def times(r):
+    # From twice to 2.75 times reads as two and a half; beyond, the nearest whole number.
+    return 'two and a half times' if r < 2.75 else TIMES.get(round(r), f'{round(r)} times')
+
+
+def near(forecast, actual):
+    # For a forecast within 5%, which off_by leaves without a qualifier.
+    return f'within {max(abs(float(forecast) / float(actual) - 1), 0.01):.0%}'
+
+
 def off_by(forecast, actual, kind='count'):
     """How far a forecast was from what happened: 'about a fifth too few', '6% too few', 'about nine times too few',
     'more than twice as many'. None when within 5%, close enough to need no qualifier."""
@@ -81,12 +91,12 @@ def off_by(forecast, actual, kind='count'):
         return None
     if r < 1:
         if r < 0.4:
-            return f'about {TIMES.get(round(1 / r), f"{round(1 / r)} times")} {low}'
+            return f'about {times(1 / r)} {low}'
         if r <= 0.6:
             return f'about half {alike}'
         return f'{1 - r:.0%} {low}' if 1 - r < 0.15 else f'about {fraction(1 - r)} {low}'
     if r >= 2:
-        return f'more than twice {alike}' if r < 2.5 else f'about {TIMES.get(round(r), f"{round(r)} times")} {alike}'
+        return f'more than twice {alike}' if r < 2.25 else f'about {times(r)} {alike}'
     return f'{r - 1:.0%} {high}' if r - 1 < 0.15 else f'about {fraction(r - 1)} {high}'
 
 
@@ -172,15 +182,15 @@ def closest(totals, actual, kind):
     best = min(METHODS, key=lambda m: abs(math.log(ratios[m])))
 
     def told(m):
-        o = off_by(totals[m], actual, kind)
-        return f'{CALLED[m]} forecast {o} ({num(totals[m])})' if o else f'{CALLED[m]} forecast {num(totals[m])}'
+        o = off_by(totals[m], actual, kind) or near(totals[m], actual)
+        return f'{CALLED[m]} forecast {o} ({num(totals[m])})'
 
     if best == METHODS[0]:
         return f'The headline method came closest; {told(METHODS[1])}, and {told(METHODS[2])}.'
     other = next(m for m in METHODS[1:] if m != best)
-    o = off_by(totals[best], actual, kind)
+    o = off_by(totals[best], actual, kind) or near(totals[best], actual)
     lead = CALLED[best][0].upper() + CALLED[best][1:]
-    return f'{lead} came closest ({num(totals[best])}{", " + o if o else ""}), and {told(other)}.'
+    return f'{lead} came closest ({num(totals[best])}, {o}), and {told(other)}.'
 
 
 def failed(area):
@@ -293,10 +303,11 @@ def report_section(areas, ratio):
             o = off_by(rest[METHODS[0]], a.actual)
             where = 'inside' if inside_rest(a) else 'outside'
             ef, typical = error_factor(rest[METHODS[0]], a.actual), float(a.head['typical_error_all'])
+            judged = 'in line with' if abs(ef / typical - 1) < 0.05 else 'within' if ef < typical else 'beyond'
             text.append(f'  - *{a.name}:* {num(a.actual)}{word} against {num(rest[METHODS[0]])} forecast'
                         f'{", " + o if o else ""}: {where} its 80% range of {num(a.head["rest_low"])}–'
                         f'{num(a.head["rest_high"])}. Its error factor of {ef:.2f} is '
-                        f'{"within" if ef <= typical else "beyond"} the method\'s typical {typical:.2f} in backtests. '
+                        f'{judged} the method\'s typical {typical:.2f} in backtests. '
                         f'{closest(rest, a.actual, "count")}{failed(a)}\n')
         text.append(f'  - {peak_sentence(areas, True)}\n')
         seasons = '; '.join(
@@ -305,7 +316,7 @@ def report_section(areas, ratio):
         text.append(f'- **The season** [Ours], in Suomi NPP terms: {seasons}.\n')
         text.append(f"- **Caveat.** From week 8, the actual counts are NOAA-20's converted to Suomi NPP terms"
                     f"{noaa_note(ratio)}, which adds uncertainty [Ours].\n\n")
-        to_come = ''
+        to_come = (". The lines are each week's middle forecast, so they need not add up to the totals above")
     text.append('![Forecast against what happened](../maps/notebook04/04_forecast_check.png)\n\n')
     text.append(f'*Figure 3. Weekly detections forecast by the three methods against what happened, weeks '
                 f'{int(p.check.index.min())}–{int(p.check.index.max())} of the 2026 season{to_come} '
@@ -347,11 +358,15 @@ def findings_section(areas, ratio):
         for a in (p, s):
             rest = {m: a.rest(m)['forecast_rest'] for m in METHODS}
             o = off_by(rest[METHODS[0]], a.actual, 'level')
+            weekly = float(a.done[METHODS[0]].sum())
+            note = ('' if a is not p or abs(weekly / rest[METHODS[0]] - 1) < 0.01 else
+                    " The total is the middle of the method's season scenarios and each weekly figure the middle "
+                    f"for its week, so the weekly figures above add up to {num(weekly)} instead.")
             text.append(f"  - **{a.name}, weeks {first}–{last} together:** {num(a.actual)} against "
                         f"{num(rest[METHODS[0]])} forecast{', ' + o if o else ''}, "
                         f"{'inside' if inside_rest(a) else 'outside'} its 80% range of {num(a.head['rest_low'])}–"
                         f"{num(a.head['rest_high'])}; error factor {error_factor(rest[METHODS[0]], a.actual):.2f}, "
-                        f"against a typical {float(a.head['typical_error_all']):.2f} in backtests. "
+                        f"against a typical {float(a.head['typical_error_all']):.2f} in backtests.{note} "
                         + ours(f"{closest(rest, a.actual, 'level')}{failed(a)}") + '\n')
     text.append(f'  - {peak_sentence(areas, p.final, "findings")}\n')
     if not p.final:
@@ -565,7 +580,7 @@ def main():
         print(f'Forecast passages: {state}. Already up to date.')
     else:
         print(f'Forecast passages: {state}.' + (' Nothing written (--check).' if args.check else
-                                                ' Now rebuild the PDFs: python report/build_report.py'))
+                                                ' Now rebuild the report: python report/build_report.py report'))
 
 
 if __name__ == '__main__':

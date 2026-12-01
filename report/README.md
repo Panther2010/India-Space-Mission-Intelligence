@@ -44,7 +44,7 @@ Every passage about the 2026 forecast is written from the data, so the documents
 
 1. Commit the run's outputs, as usual.
 2. Run `python report/update_forecast_text.py` (add `--check` to see the changes first). It rewrites section 6.5 of `report.md` and its status line and date, section 5 of `findings.md`, the results line in `methodology/methodology.md`, the forecast answer in `demo_script.md` and Notebook 04's entry in the project README. Once every week to 30 Nov has been checked, it switches them to the final wording, gives the report its last next step, and marks the READMEs complete.
-3. Rebuild with `python report/build_report.py`.
+3. Rebuild the report with `python report/build_report.py report`. The one-pager doesn't change with the forecast, so leave it as it is.
 
 After the final run only, also:
 - retake screenshots 01, 08 and 09 with `python dashboard/take_screenshots.py 01 08 09`;

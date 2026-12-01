@@ -476,6 +476,11 @@ with c.panel('eo'):
             issued = pd.Timestamp(head['issued_on'])
             first_name = day(issued)
 
+            # After the final run every forecast week has been checked: the score of the fixed forecast leads the tab.
+            every = check[check['area'] == area] if check is not None else None
+            final = every is not None and len(every) > 0 and bool(every['actual'].notna().all())
+            name = head['method']
+
             # The latest updated forecast (Notebook 04, section 7), when a run that makes one has been committed.
             latest = ahead = None
             if upd is not None and upd_weeks is not None and (upd['area'] == area).any():
@@ -484,37 +489,61 @@ with c.panel('eo'):
                 ahead = upd_weeks[(upd_weeks['area'] == area) & (upd_weeks['issue_week'] == latest['issue_week'])
                                   & upd_weeks['forecast'].notna()]
                 when = pd.Timestamp(latest['issued_on'])
-                c.eyebrow(f"Updated forecast · issued {day(when)} from the weeks to "
-                          f"{day(latest['data_through'])}", 'radar', c.GREEN)
-                cols = st.columns(4)
-                c.metric(cols[0], f"Seen to {day(latest['data_through'])}",
-                         f"{latest['seen_so_far']:,.0f}",
-                         help="Detections in Suomi NPP terms: its own counts to 2 Nov, then NOAA-20's, converted. [Ours]")
-                c.metric(cols[1], f"Week {int(latest['next_week'])}, "
-                                  f"{span(latest['next_week_start'], latest['next_week_end'])}",
-                         f"{latest['next_week_forecast']:,.0f}",
-                         help=f"80% range {latest['next_week_low']:,.0f}–{latest['next_week_high']:,.0f}. In backtests "
-                              f"from the same week the forecast was typically {latest['typical_error_next_week']:.2f} "
-                              'times too high or too low. [Ours]')
-                c.metric(cols[2], 'Rest of the season', f"{latest['forecast_rest']:,.0f}",
-                         help=f"80% range {latest['rest_low']:,.0f}–{latest['rest_high']:,.0f}; typically "
-                              f"{latest['typical_error_rest']:.2f} times off in backtests. [Ours]")
-                c.metric(cols[3], 'Season / last season',
-                         f"{latest['forecast_season']:,.0f} / {head['last_season']:,.0f}")
+                if not final:
+                    c.eyebrow(f"Updated forecast · issued {day(when)} from the weeks to "
+                              f"{day(latest['data_through'])}", 'radar', c.GREEN)
+                    cols = st.columns(4)
+                    c.metric(cols[0], f"Seen to {day(latest['data_through'])}",
+                             f"{latest['seen_so_far']:,.0f}",
+                             help="Detections in Suomi NPP terms: its own counts to 2 Nov, then NOAA-20's, converted. "
+                                  "[Ours]")
+                    c.metric(cols[1], f"Week {int(latest['next_week'])}, "
+                                      f"{span(latest['next_week_start'], latest['next_week_end'])}",
+                             f"{latest['next_week_forecast']:,.0f}",
+                             help=f"80% range {latest['next_week_low']:,.0f}–{latest['next_week_high']:,.0f}. In "
+                                  f"backtests from the same week the forecast was typically "
+                                  f"{latest['typical_error_next_week']:.2f} times too high or too low. [Ours]")
+                    c.metric(cols[2], 'Rest of the season', f"{latest['forecast_rest']:,.0f}",
+                             help=f"80% range {latest['rest_low']:,.0f}–{latest['rest_high']:,.0f}; typically "
+                                  f"{latest['typical_error_rest']:.2f} times off in backtests. [Ours]")
+                    c.metric(cols[3], 'Season / last season',
+                             f"{latest['forecast_season']:,.0f} / {head['last_season']:,.0f}")
 
-            def first_forecast_metrics():
+            def first_forecast_metrics(scored=False):
                 cols = st.columns(4)
                 c.metric(cols[0], f"Suomi NPP detections to {pd.Timestamp(head['data_through']):%d %b}",
                          f"{head['seen_so_far']:,.0f}")
                 c.metric(cols[1], 'Forecast for the rest of the season', f"{head['forecast_rest']:,.0f}",
                          help=f"80% range {head['rest_low']:,.0f}–{head['rest_high']:,.0f}")
-                c.metric(cols[2], 'Season forecast / last season',
-                         f"{head['forecast_season']:,.0f} / {head['last_season']:,.0f}")
                 dates = str(head['peak_week_dates'])
-                c.metric(cols[3], 'Busiest week, most likely', f"Week {int(head['peak_week'])}",
-                         help=f"{dates}, in {head['peak_week_share']:.0%} of the scenarios")
+                if not scored:
+                    c.metric(cols[2], 'Season forecast / last season',
+                             f"{head['forecast_season']:,.0f} / {head['last_season']:,.0f}")
+                    c.metric(cols[3], 'Busiest week, most likely', f"Week {int(head['peak_week'])}",
+                             help=f"{dates}, in {head['peak_week_share']:.0%} of the scenarios")
+                    return
+                # Once scored: the season and its busiest week as forecast, against what happened.
+                early = fc[(fc['area'] == area) & fc['headline'] & fc['seen'].notna()].set_index('week')['seen']
+                weekly = pd.concat([early, every.set_index('week')['actual']])
+                c.metric(cols[2], 'Season: forecast / what happened',
+                         f"{head['forecast_season']:,.0f} / {weekly.sum():,.0f}",
+                         help=f"In Suomi NPP terms: from 3 Nov, NOAA-20's counts converted. 2025: "
+                              f"{head['last_season']:,.0f}. [Ours]")
+                c.metric(cols[3], 'Busiest week: forecast / what happened',
+                         f"{int(head['peak_week'])} / {int(weekly.idxmax())}",
+                         help=f"Forecast: {dates}, in {head['peak_week_share']:.0%} of the scenarios. [Ours]")
 
-            if latest is None:
+            if final:
+                total = every['actual'].sum()
+                inside = head['rest_low'] <= total <= head['rest_high']
+                c.eyebrow(f"The forecast of {first_name} · scored against every week to {day(every['week_end'].max())}",
+                          'scale')
+                st.markdown(f"**The final score.** Weeks {int(every['week'].min())}–{int(every['week'].max())} "
+                            f"together: **{total:,.0f}** detections against **{head['forecast_rest']:,.0f}** forecast "
+                            f"by {name}, {'inside' if inside else 'outside'} its 80% range of "
+                            f"{head['rest_low']:,.0f}–{head['rest_high']:,.0f}. [Ours]")
+                first_forecast_metrics(scored=True)
+            elif latest is None:
                 first_forecast_metrics()
 
             rows = fc[fc['area'] == area]
@@ -568,7 +597,12 @@ with c.panel('eo'):
             chart = alt.layer(*layers)
             st.altair_chart(chart.properties(height=380, width='container'))
 
-            if latest is None:
+            if final:
+                st.caption(f"Blue: what happened. Orange and grey: the forecast of {first_name}, kept fixed and scored "
+                           "above." + (f" Green: the last updated forecast, of {day(when)}, with its 80% range."
+                                       if latest is not None else '')
+                           + " Weeks after 2 Nov are NOAA-20's counts, converted to Suomi NPP terms. [Ours]")
+            elif latest is None:
                 st.caption(f"Forecast issued on {issued:%d %b %Y} from the weeks to "
                            f"{pd.Timestamp(head['data_through']):%d %b} (week {int(head['issue_week'])}), with the method "
                            f"that did best in backtests over 2021–2025 ({head['method']}). It is never changed "
@@ -612,17 +646,9 @@ with c.panel('eo'):
             if done.empty:
                 st.info('No week after the forecast has been checked in the committed data yet.')
             else:
-                name = head['method']
                 ratio = np.where(done['actual'] > 0, done[name] / done['actual'].where(done['actual'] > 0), np.nan)
-                every = check[check['area'] == area]
-                final = len(done) == len(every)
                 if final:
-                    total = done['actual'].sum()
-                    inside = head['rest_low'] <= total <= head['rest_high']
-                    st.markdown(f"**Every forecast week checked: the final score.** Weeks {int(done['week'].min())}–"
-                                f"{int(done['week'].max())} together: **{total:,.0f}** detections against "
-                                f"**{head['forecast_rest']:,.0f}** forecast by {name}, {'inside' if inside else 'outside'} "
-                                f"its 80% range of {head['rest_low']:,.0f}–{head['rest_high']:,.0f}. [Ours]")
+                    st.markdown(f"**Week by week** (the forecast of {first_name} against what happened)")
                 else:
                     st.markdown(f"**Weeks checked so far** (to week {int(done['week'].max())}, from the last committed "
                                 'run of Notebook 04; the check is committed after each weekly run)')
@@ -638,6 +664,29 @@ with c.panel('eo'):
                 })
                 st.caption('After 2 Nov, Suomi NPP data stopped, so later weeks are counted from NOAA-20 and converted to '
                            'Suomi NPP terms with the two sensors\' 2026 ratio. A ratio above 1 means the forecast was too '
-                           'high.')
+                           'high.' + (f" The score's total is the middle of the method's season scenarios and each "
+                                      f"weekly forecast the middle for its week, so the weekly forecasts add up to "
+                                      f"{done[name].sum():,.0f} instead." if final and
+                                      abs(done[name].sum() / head['forecast_rest'] - 1) >= 0.01 else ''))
+
+            if final and latest is not None:
+                # Every update's first week ahead, now that each has been checked.
+                updates = upd[upd['area'] == area].sort_values('issue_week')
+                actual = every.set_index('week')['actual']
+                seen = [actual.get(int(w), np.nan) for w in updates['next_week']]
+                st.markdown("**How the updated forecasts did** (remade at each weekly run from 10 Nov; each one's "
+                            "first week ahead)")
+                st.dataframe(pd.DataFrame({
+                    'issued': [day(d) for d in updates['issued_on']],
+                    'week': updates['next_week'],
+                    'forecast': updates['next_week_forecast'],
+                    '80% range': [f'{lo:,.0f}–{hi:,.0f}'
+                                  for lo, hi in zip(updates['next_week_low'], updates['next_week_high'])],
+                    'what happened': seen,
+                    'inside the range': [bool(lo <= s <= hi) for s, lo, hi in
+                                         zip(seen, updates['next_week_low'], updates['next_week_high'])],
+                }), hide_index=True, column_config={
+                    'forecast': st.column_config.NumberColumn(format='%.0f'),
+                    'what happened': st.column_config.NumberColumn(format='%.0f')})
 
 c.footer()

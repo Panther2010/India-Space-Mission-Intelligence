@@ -119,7 +119,7 @@ def forecast_row(area, head, checked, last_week, update=None):
             f'{wk["actual"]:,.0f} seen, {wk[method]:,.0f} forecast</em></div>'
             f'<span class="mc-chip {"up" if wk["actual"] > 1.5 * wk[method] else ""}">seen '
             f'{wk["actual"] / wk[method]:.2g}×</span></div>'
-            f'<div class="mc-cells"><div><b>{seen:,.0f}</b><span>seen so far</span></div>'
+            f'<div class="mc-cells"><div><b>{seen:,.0f}</b><span>{"seen in the season" if scored else "seen so far"}</span></div>'
             f'<div class="mc-prog"><span><span>of the season forecast</span><span style="color:{colour}">'
             f'{share * 100:.0f}%</span></span><i><u style="width:{min(share, 1) * 100:.0f}%;background:{colour};'
             f'box-shadow:0 0 8px {colour}"></u></i></div>'
@@ -152,6 +152,7 @@ top = max(float(np.quantile(burnt_cells(g)['burnt'], 0.98)) for g in (grid, grid
 fsum, check = c.csv(P / 'fire_forecast_2026_summary.csv'), c.csv(P / 'fire_forecast_check_2026.csv')
 checked = check.dropna(subset=['actual']) if check is not None else None
 last_week = int(checked['week'].max()) if checked is not None and len(checked) else None
+scored = checked is not None and len(checked) > 0 and len(checked) == len(check)     # every week checked: final
 head = fsum[fsum['headline']].set_index('area') if fsum is not None else None
 upd = c.csv(P / 'fire_forecast_2026_updates_summary.csv')        # Notebook 04, section 7: one update per week
 latest_update = (upd[upd['issue_week'] == upd['issue_week'].max()].set_index('area')
@@ -161,7 +162,8 @@ latest_update = (upd[upd['issue_week'] == upd['issue_week'].max()].set_index('ar
 with c.keyed('hero_overview'):
     words, picture = st.columns([1.1, 1], gap='large', vertical_alignment='center')
     with words:
-        pill = f'<span class="mc-pill">2026 forecast · <b>week {last_week} checked</b></span>' if last_week else ''
+        pill = (f'<span class="mc-pill">2026 forecast · <b>{"scored" if scored else f"week {last_week} checked"}</b></span>'
+                if last_week else '')
         c.html(
             f'<div class="mc-hero-top"><span class="mc-eyebrow"><i class="mc-dot"></i>Pilot district · Punjab</span>'
             f'{pill}</div><h1 class="mc-title-xl">Sangrur · 2025</h1>'
@@ -265,10 +267,15 @@ with c.panel('overview'):
                     if update is not None and int(update['next_week']) <= last_week:
                         update = None           # that week has been checked: after the final run, nothing is ahead
                     c.html(forecast_row(area, head, checked, last_week, update))
-            c.html(f'<div class="mc-small">Headline method: {head.loc["Punjab", "method"]}. "Seen" counts the season '
-                   'to date; weeks are checked as each weekly run of Notebook 04 is committed.'
-                   + (' The week ahead comes from the updated forecast, remade at each weekly run; the forecast of '
-                      '1 Nov stays fixed as the test.' if latest_update is not None else '') + ' [Ours]</div>')
+            if scored:
+                end = pd.Timestamp(check['week_end'].max())
+                note = (f'"Seen" counts the whole season: every week to {end.day} {end:%b} has been checked, and the '
+                        'final score is on the EO Analysis page.')
+            else:
+                note = ('"Seen" counts the season to date; weeks are checked as each weekly run of Notebook 04 is '
+                        'committed.' + (' The week ahead comes from the updated forecast, remade at each weekly run; '
+                                        'the forecast of 1 Nov stays fixed as the test.' if latest_update is not None else ''))
+            c.html(f'<div class="mc-small">Headline method: {head.loc["Punjab", "method"]}. {note} [Ours]</div>')
             c.cta(EO, 'Open the forecast', 'forecast')
 
     with t_2021:
